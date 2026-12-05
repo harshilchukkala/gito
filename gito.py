@@ -1,8 +1,15 @@
 import sys
 import os
+import hashlib
 
-def ifhash():
-    print("hash-object was called")
+def ifhash(file):
+    with open(file,"rb") as f:
+        content = f.read()
+        header = f"blob {len(content)}\0"
+        header = header.encode()
+        thehash = hashlib.sha1(header+content)
+        thehash = thehash.hexdigest()
+        print(thehash)
 
 def ifinit():
     os.makedirs(os.path.join(".gito","objects"),exist_ok=True)
@@ -23,7 +30,7 @@ def main():
     if(sys.argv[1]=="init"):
         ifinit()
     elif(sys.argv[1]=="hash-object"):
-        ifhash()
+        ifhash(sys.argv[2])
     elif(sys.argv[1]=="cat-file"):
         ifcat()
     else:
