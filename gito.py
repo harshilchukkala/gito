@@ -1,11 +1,17 @@
 import sys
+import os
 
 def ifhash():
     print("hash-object was called")
 
 def ifinit():
-    print("init was called")
-
+    os.makedirs(os.path.join(".gito","objects"),exist_ok=True)
+    os.makedirs(os.path.join(".gito","refs","heads"),exist_ok=True)
+    head = os.path.join(".gito","HEAD")
+    with open(head,"w") as headf:
+        headf.write("ref: refs/heads/main\n")
+    print("gito has been intialised")
+    
 def ifcat():
     print("cat-file was called")
 
@@ -13,16 +19,15 @@ def main():
     if(len(sys.argv)<2):
         print("no argument passed down")
         sys.exit(1)
-    c = sys.argv[1]
-    if(c=="init"):
+
+    if(sys.argv[1]=="init"):
         ifinit()
-    elif(c=="hash-object"):
+    elif(sys.argv[1]=="hash-object"):
         ifhash()
-    elif(c=="cat-file"):
-            ifcat()
-    elif(c==""):
-        print("no command given")
+    elif(sys.argv[1]=="cat-file"):
+        ifcat()
     else:
         print("command not found")
+        sys.exit(1)
 
 main()
