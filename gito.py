@@ -1,14 +1,21 @@
 import sys
 import os
 import hashlib
+import zlib
 
-def ifhash(file):
+def ifhash(file,ifsave):
     with open(file,"rb") as f:
         content = f.read()
         header = f"blob {len(content)}\0"
         header = header.encode()
         thehash = hashlib.sha1(header+content)
         thehash = thehash.hexdigest()
+        if(ifsave):
+            data = zlib.compress(header+content)
+            os.makedirs(f".gito/objects/{thehash[:2]}",exist_ok=True)
+            path = f".gito/objects/{thehash[:2]}/{thehash[2:]}"
+            with open(path,"wb") as ff:
+                ff.write(data)
         print(thehash)
 
 def ifinit():
@@ -30,7 +37,10 @@ def main():
     if(sys.argv[1]=="init"):
         ifinit()
     elif(sys.argv[1]=="hash-object"):
-        ifhash(sys.argv[2])
+        if(sys.argv[2]=="-w"):
+            ifhash(sys.argv[3],True)
+        else:
+            ifhash(sys.argv[2],False)
     elif(sys.argv[1]=="cat-file"):
         ifcat()
     else:
