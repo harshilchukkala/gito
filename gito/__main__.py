@@ -39,7 +39,7 @@ def main():
             print("not a gito repository (run init first)")
             sys.exit(1)
 
-        print(objects.hash_object(sys.argv[index],save))
+        print(objects.write_object("blob",objects.read_file(sys.argv[index]),save))
 
 
     elif(sys.argv[1]=="cat-file"):
