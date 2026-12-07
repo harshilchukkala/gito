@@ -71,6 +71,13 @@ def main():
         elif sys.argv[2] == "-s":
             print(objects.read_object(sys.argv[3])[2])
 
+    elif(sys.argv[1]=="write-tree"):
+
+        if not (repo.exists()):
+            print("not a gito repository (run init first)")
+            sys.exit(1)
+
+        print(objects.write_tree("."))
 
     else:
         print("command not found")
