@@ -43,7 +43,9 @@ def write_tree(folder):
             continue
         full_path = os.path.join(folder, name)
         if os.path.isdir(full_path):
-            continue
-        thehash = write_object("blob",read_file(full_path),True)
-        entries.append(b"100644 " + name.encode() + b"\0" + bytes.fromhex(thehash))
+            thehash = write_tree(full_path)
+            entries.append(b"40000 " + name.encode() + b"\0" + bytes.fromhex(thehash))
+        else:
+            thehash = write_object("blob",read_file(full_path),True)
+            entries.append(b"100644 " + name.encode() + b"\0" + bytes.fromhex(thehash))
     return write_object("tree",b"".join(entries),True)
