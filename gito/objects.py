@@ -36,7 +36,14 @@ def read_object(thehash):
         return content , header_parts[0] , header_parts[1]
 
 def write_tree(folder,isroot):
-    inside = sorted(os.listdir(folder))
+
+    def sort_key(name):
+        full_path = os.path.join(folder,name)
+        if os.path.isdir(full_path):
+            return name.encode() + b"/"
+        return name.encode()
+
+    inside = sorted(os.listdir(folder),key=sort_key)
     entries = []
     for name in inside:
         if name == ".gito" or name == ".git":
@@ -50,8 +57,6 @@ def write_tree(folder,isroot):
         else:
             thehash = write_object("blob",read_file(full_path),True)
             entries.append(b"100644 " + name.encode() + b"\0" + bytes.fromhex(thehash))
-    if isroot:
-        return write_object("tree",b"".join(entries),True)
-    if len(entries)==0:
+    if len(entries)==0 and not isroot:
         return None
     return write_object("tree",b"".join(entries),True)
