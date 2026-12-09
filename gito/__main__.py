@@ -77,7 +77,7 @@ def main():
             print("not a gito repository (run init first)")
             sys.exit(1)
 
-        print(objects.write_tree("."))
+        print(objects.write_tree(".",True))
 
     else:
         print("command not found")
