@@ -89,41 +89,23 @@ def main():
             print("not a gito repository (run init first)")
             sys.exit(1)
 
-        if len(sys.argv)<3 :
-            print("tree hash not passed")
-            sys.exit(1)
-
-        if not objects.hashexists(sys.argv[2]):
-            print("unknown tree hash")
-            sys.exit(1)
-
-        if len(sys.argv)<4 :
-            print("flag not passed")
-            sys.exit(1)
-
-        if sys.argv[3]=="-m" and len(sys.argv)!=5:
-            print("proper arguments not passed")
-            sys.exit(1)
-
         if len(sys.argv)==5 and sys.argv[3]=="-m":
-            print(commit.commit_tree(sys.argv[2],None,sys.argv[4]))
-            sys.exit(0)
-            
-        if sys.argv[3]=="-p":
-            if len(sys.argv)!=7:
-                print("proper arguments not passed")
-                sys.exit(1)
-            elif sys.argv[5]!="-m":
-                print("message flag incorrect (-m)")
-                sys.exit(1)
-            elif not objects.hashexists(sys.argv[4]):
-                print("unknown parent hash")
-                sys.exit(1)
-            print(commit.commit_tree(sys.argv[2],sys.argv[4],sys.argv[6]))
-            
+            treehash , parenthash , message = sys.argv[2],None,sys.argv[4]
+        elif len(sys.argv)==7 and sys.argv[3]=="-p" and sys.argv[5]=="-m":
+            treehash , parenthash , message = sys.argv[2],sys.argv[4],sys.argv[6]
         else:
-            print("unknown command")
+            print("usage: gito commit-tree <treehash> [-p <parenthash>] -m <message>")
             sys.exit(1)
+
+        if not objects.hashexists(treehash):
+            print("unknown treehash")
+            sys.exit(1)
+        elif parenthash is not None and not objects.hashexists(parenthash):
+            print("unknown parenthash")
+            sys.exit(1)
+
+        print(commit.commit_tree(treehash,parenthash,message))
+
     else:
         print("command not found")
         sys.exit(1)
