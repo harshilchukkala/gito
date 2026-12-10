@@ -6,50 +6,50 @@ from gito import commit
 
 def main():
 
-    if(len(sys.argv)<2):
+    if len(sys.argv)<2 :
         print("no argument passed down")
         sys.exit(1)
 
 
-    if(sys.argv[1]=="init"):
+    if sys.argv[1]=="init" :
         repo.init()
 
 
-    elif(sys.argv[1]=="hash-object"):
+    elif sys.argv[1]=="hash-object" :
 
-        if(len(sys.argv)<3):
+        if len(sys.argv)<3 :
             print("no file passed down")
             sys.exit(1)
 
-        if(sys.argv[2]=="-w"):
+        if sys.argv[2]=="-w" :
             index = 3
             save = True
         else:
             index = 2
             save = False
 
-        if(len(sys.argv)<index+1):
+        if len(sys.argv)<index+1 :
             print("no file passed down")
             sys.exit(1)
 
-        if not (os.path.isfile(sys.argv[index])):
+        if not os.path.isfile(sys.argv[index]):
             print("file doesn't exist")
             sys.exit(1)
 
-        if not (repo.exists()) and save:
+        if not repo.exists() and save:
             print("not a gito repository (run init first)")
             sys.exit(1)
 
         print(objects.write_object("blob",objects.read_file(sys.argv[index]),save))
 
 
-    elif(sys.argv[1]=="cat-file"):
+    elif sys.argv[1]=="cat-file" :
 
-        if not (repo.exists()):
+        if not repo.exists():
             print("not a gito repository (run init first)")
             sys.exit(1)
 
-        if(len(sys.argv)<3):
+        if len(sys.argv)<3 :
             print("flag and hash not mentioned")
             sys.exit(1)
 
@@ -57,7 +57,7 @@ def main():
             print("unknown flag")
             sys.exit(1)
 
-        if(len(sys.argv)<4):
+        if len(sys.argv)<4 :
             print("hash not mentioned")
             sys.exit(1)
             
@@ -72,25 +72,51 @@ def main():
         elif sys.argv[2] == "-s":
             print(objects.read_object(sys.argv[3])[2])
 
-    elif(sys.argv[1]=="write-tree"):
+    elif sys.argv[1]=="write-tree" :
 
-        if not (repo.exists()):
+        if not repo.exists():
             print("not a gito repository (run init first)")
             sys.exit(1)
 
         print(objects.write_tree(".",True))
 
-    elif(sys.argv[1]=="identity"):
+    elif sys.argv[1]=="identity" :
         repo.identity()
 
-    elif(sys.argv[1]=="commit-tree"):
-        # arg 2 is tree hash , -p is arg 3 , arg4 parent hash , arg5 -m , arg 6 message
-        if(sys.argv[3]=="-p"):
+    elif sys.argv[1]=="commit-tree" :
+
+        if not repo.exists() :
+            print("not a gito repository (run init first)")
+            sys.exit(1)
+
+        if len(sys.argv)<3 :
+            print("tree hash not provided")
+            sys.exit(1)
+
+        if not objects.hashexists(sys.argv[3]):
+            print("unknown tree hash")
+            sys.exit(1)
+
+        if sys.argv[3]=="-m" and len(sys.argv)!=5:
+            print("proper arguments not passed")
+            sys.exit(1)
+
+        print(commit.commit_tree(sys.argv[2],None,sys.argv[4]))
+            
+        if sys.argv[3]=="-p":
+            if len(sys.argv)!=7:
+                print("proper arguments not passed")
+                sys.exit(1)
+            elif sys.argv[5]!="-m":
+                print("message flag incorrect (-m)")
+                sys.exit(1)
+            elif not objects.hashexists(sys.argv[3]):
+                print("unknown parent hash")
+                sys.exit(1)
             print(commit.commit_tree(sys.argv[2],sys.argv[4],sys.argv[6]))
-        elif(sys.argv[3]=="-m"):
-            print(commit.commit_tree(sys.argv[2],None,sys.argv[4]))
+            
         else:
-            print("edge cases")
+            print("unknown command")
     else:
         print("command not found")
         sys.exit(1)
