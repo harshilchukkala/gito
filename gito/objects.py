@@ -3,9 +3,6 @@ import hashlib
 import zlib
 from gito import repo
 
-def hashexists(thehash):
-    return os.path.isfile(object_path(thehash))
-
 def object_path(thehash):
     return os.path.join(repo.GITO_DIR,"objects",thehash[:2],thehash[2:])
 
