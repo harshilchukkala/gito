@@ -5,7 +5,7 @@ from gito import objects
 
 def commit_tree(treehash,parenthash,message):
     repo.configexists()
-    config_path = repo.config_path()
+    config_path = repo.configpath()
     if os.path.isfile(config_path):
         with open(config_path,"r") as f:
             username = f.readline()[15:].strip()

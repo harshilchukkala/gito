@@ -90,18 +90,24 @@ def main():
             sys.exit(1)
 
         if len(sys.argv)<3 :
-            print("tree hash not provided")
+            print("tree hash not passed")
             sys.exit(1)
 
-        if not objects.hashexists(sys.argv[3]):
+        if not objects.hashexists(sys.argv[2]):
             print("unknown tree hash")
+            sys.exit(1)
+
+        if len(sys.argv)<4 :
+            print("flag not passed")
             sys.exit(1)
 
         if sys.argv[3]=="-m" and len(sys.argv)!=5:
             print("proper arguments not passed")
             sys.exit(1)
 
-        print(commit.commit_tree(sys.argv[2],None,sys.argv[4]))
+        if len(sys.argv)==5 and sys.argv[3]=="-m":
+            print(commit.commit_tree(sys.argv[2],None,sys.argv[4]))
+            sys.exit(0)
             
         if sys.argv[3]=="-p":
             if len(sys.argv)!=7:
@@ -110,13 +116,14 @@ def main():
             elif sys.argv[5]!="-m":
                 print("message flag incorrect (-m)")
                 sys.exit(1)
-            elif not objects.hashexists(sys.argv[3]):
+            elif not objects.hashexists(sys.argv[4]):
                 print("unknown parent hash")
                 sys.exit(1)
             print(commit.commit_tree(sys.argv[2],sys.argv[4],sys.argv[6]))
             
         else:
             print("unknown command")
+            sys.exit(1)
     else:
         print("command not found")
         sys.exit(1)

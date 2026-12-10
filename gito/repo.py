@@ -13,11 +13,11 @@ def init():
 def exists():
     return os.path.isdir(GITO_DIR)
 
-def config_path():
+def configpath():
     return os.path.join(GITO_DIR,"gitoconfig")
 
 def configexists():
-    config_path = config_path()
+    config_path = configpath()
     if not os.path.isfile(config_path):
         print("Identity not defined (use gito identity)")
         sys.exit(1)
@@ -30,7 +30,7 @@ def identity():
     if username == "" or email == "":
         print("Username or email not provided")
         sys.exit(1)
-    config_path = config_path()
+    config_path = configpath()
     with open(config_path,"w") as f:
         f.write(f"GITO_USERNAME : {username}\n")
         f.write(f"GITO_EMAIL : {email}")
