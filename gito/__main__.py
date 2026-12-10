@@ -102,9 +102,9 @@ def main():
 
         # Parse: match one of the two valid shapes (length checked first, so indexes are safe).
         if len(sys.argv)==5 and sys.argv[3]=="-m":
-            treehash , parenthash , message = sys.argv[2],None,sys.argv[4]
+            treehash , parenthash , commit_tree_message = sys.argv[2],None,sys.argv[4]
         elif len(sys.argv)==7 and sys.argv[3]=="-p" and sys.argv[5]=="-m":
-            treehash , parenthash , message = sys.argv[2],sys.argv[4],sys.argv[6]
+            treehash , parenthash , commit_tree_message = sys.argv[2],sys.argv[4],sys.argv[6]
         else:
             print("usage: gito commit-tree <treehash> [-p <parenthash>] -m <message>")
             sys.exit(1)
@@ -118,7 +118,24 @@ def main():
             sys.exit(1)
 
         # Act.
-        print(commit.commit_tree(treehash,parenthash,message))
+        print(commit.commit_tree(treehash,parenthash,commit_tree_message))
+
+    # commit -m <message>: write-tree + commit-tree + move the branch, in one step
+    elif sys.argv[1]=="commit":
+
+        if not repo.exists() :
+            print("not a gito repository (run init first)")
+            sys.exit(1)
+
+        # Parse: the only valid shape.
+        if len(sys.argv)==4 and sys.argv[2]=="-m":
+            commit_message = sys.argv[3]
+        else:
+            print("usage: gito commit -m <message>")
+            sys.exit(1)
+
+        # Act: snapshot the folder, commit it on top of the current head (None on the first commit), move the branch.
+        repo.update_head(commit.commit_tree(objects.write_tree(".",True),repo.head_commit(),commit_message))
 
     else:
         print("command not found")

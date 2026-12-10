@@ -42,3 +42,26 @@ def identity():
         f.write(f"GITO_EMAIL : {email}")
     with open(config_path,"r") as f:
         print(f.read())
+
+# Path of the current branch file. HEAD holds "ref: refs/heads/main"; drop "ref: " and join with .gito.
+def ref_path():
+    head_path = os.path.join(GITO_DIR,"HEAD")
+    if not os.path.isfile(head_path):
+        print("gito not initialised (run gito init)")
+        sys.exit(1)
+    with open(head_path,"r") as f:
+        return os.path.join(GITO_DIR,f.read()[5:].strip())
+
+# Latest commit hash on the current branch, or None before the first commit (branch file not created yet).
+def head_commit():
+    path = ref_path()
+    if not os.path.isfile(path):
+        return None
+    with open(path,"r") as ff:
+        return ff.read().strip()
+
+# Point the current branch at a new commit. "w" creates the file on the first commit, overwrites after.
+def update_head(commithash):
+    path = ref_path()
+    with open(path,"w") as f:
+        f.write(commithash + "\n")
