@@ -1,8 +1,6 @@
 import os
 import sys
 GITO_DIR = ".gito"
-GITO_USERNAME = ""
-GITO_EMAIL = ""
 
 def init():
     os.makedirs(os.path.join(GITO_DIR,"objects"),exist_ok=True)
@@ -15,25 +13,26 @@ def init():
 def exists():
     return os.path.isdir(GITO_DIR)
 
-def check_identity():
-    config_path = os.path.join(GITO_DIR,"config")
-    if os.path.isfile(config_path):
-        with open(config_path,"r") as f:
-            print(f.read())
-    else:
+def config_path():
+    return os.path.join(GITO_DIR,"gitoconfig")
+
+def configexists():
+    config_path = config_path()
+    if not os.path.isfile(config_path):
         print("Identity not defined (use gito identity)")
+        sys.exit(1)
 
 def identity():
     print("username : ",end="")
-    GITO_USERNAME = input().strip()
-    print("email : ",end="")
-    GITO_EMAIL = input().strip()
-    if GITO_USERNAME == None or GITO_EMAIL == None:
+    username = input().strip()
+    print("\nemail : ",end="")
+    email = input().strip()
+    if username == "" or email == "":
         print("Username or email not provided")
         sys.exit(1)
-    config_path = os.path.join(GITO_DIR,"config")
+    config_path = config_path()
     with open(config_path,"w") as f:
-        f.write(f"GITO_USERNAME : {GITO_USERNAME}\n")
-        f.write(f"GITO_EMAIL : {GITO_EMAIL}")
+        f.write(f"GITO_USERNAME : {username}\n")
+        f.write(f"GITO_EMAIL : {email}")
     with open(config_path,"r") as f:
         print(f.read())

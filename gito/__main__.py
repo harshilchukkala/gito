@@ -2,6 +2,7 @@ import sys
 import os
 from gito import repo
 from gito import objects
+from gito import commit
 
 def main():
 
@@ -79,15 +80,17 @@ def main():
 
         print(objects.write_tree(".",True))
 
-    elif(sys.argv[1]=="check-identity"):
-        repo.check_identity()
-
     elif(sys.argv[1]=="identity"):
         repo.identity()
 
     elif(sys.argv[1]=="commit-tree"):
-        
-
+        # arg 2 is tree hash , -p is arg 3 , arg4 parent hash , arg5 -m , arg 6 message
+        if(sys.argv[3]=="-p"):
+            print(commit.commit_tree(sys.argv[2],sys.argv[4],sys.argv[6]))
+        elif(sys.argv[3]=="-m"):
+            print(commit.commit_tree(sys.argv[2],None,sys.argv[4]))
+        else:
+            print("edge cases")
     else:
         print("command not found")
         sys.exit(1)
