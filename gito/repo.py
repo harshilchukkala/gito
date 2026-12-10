@@ -1,4 +1,5 @@
 import os
+import sys
 GITO_DIR = ".gito"
 GITO_USERNAME = ""
 GITO_EMAIL = ""
@@ -14,15 +15,22 @@ def init():
 def exists():
     return os.path.isdir(GITO_DIR)
 
-def checkauth():
+def check_identity():
     config_path = os.path.join(GITO_DIR,"config")
-    return os.path.isfile(config_path)
+    if os.path.isfile(config_path):
+        with open(config_path,"r") as f:
+            print(f.read())
+    else:
+        print("Identity not defined (use gito identity)")
 
-def auth():
+def identity():
     print("username : ",end="")
-    GITO_USERNAME = input()
+    GITO_USERNAME = input().strip()
     print("email : ",end="")
-    GITO_EMAIL = input()
+    GITO_EMAIL = input().strip()
+    if GITO_USERNAME == None or GITO_EMAIL == None:
+        print("Username or email not provided")
+        sys.exit(1)
     config_path = os.path.join(GITO_DIR,"config")
     with open(config_path,"w") as f:
         f.write(f"GITO_USERNAME : {GITO_USERNAME}\n")

@@ -79,6 +79,15 @@ def main():
 
         print(objects.write_tree(".",True))
 
+    elif(sys.argv[1]=="check-identity"):
+        repo.check_identity()
+
+    elif(sys.argv[1]=="identity"):
+        repo.identity()
+
+    elif(sys.argv[1]=="commit-tree"):
+        
+
     else:
         print("command not found")
         sys.exit(1)
