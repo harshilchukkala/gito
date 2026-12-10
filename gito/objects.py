@@ -1,18 +1,24 @@
+# Object store: every object is "<type> <size>\0<content>", named by its SHA-1,
+# zlib-compressed at .gito/objects/<first 2 hex>/<last 38 hex>.
 import os
 import hashlib
 import zlib
 from gito import repo
 
+# True if an object with this hash is stored.
 def hashexists(thehash):
     return os.path.isfile(object_path(thehash))
 
+# Hash -> file path (2/38 split keeps folders small).
 def object_path(thehash):
     return os.path.join(repo.GITO_DIR,"objects",thehash[:2],thehash[2:])
 
+# Raw bytes of a file ("rb": binary-safe).
 def read_file(file):
     with open(file,"rb") as f:
         return f.read()
 
+# Hash header+content; if ifsave, also store it compressed. Returns the hex hash.
 def write_object(typeof,content,ifsave):
     header = f"{typeof} {len(content)}\0"
     header = header.encode()
@@ -26,6 +32,7 @@ def write_object(typeof,content,ifsave):
             f.write(data)
     return thehash
 
+# Returns (content, type, size). Split at the first \0 only: content may contain \0.
 def read_object(thehash):
     path = object_path(thehash)
     with open(path,"rb") as f:
@@ -35,8 +42,12 @@ def read_object(thehash):
         header_parts = header.decode().split()
         return content , header_parts[0] , header_parts[1]
 
+# Store a folder as a tree (post-order DFS: children first). Returns its hex hash.
+# Entry: "<mode> <name>\0<20 raw hash bytes>". Empty subfolders return None (git skips them);
+# the root always gets a tree, even if empty.
 def write_tree(folder,isroot):
 
+    # Git's order: byte order, folders compared as "name/".
     def sort_key(name):
         full_path = os.path.join(folder,name)
         if os.path.isdir(full_path):
